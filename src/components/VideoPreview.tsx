@@ -43,6 +43,10 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   const setPlayhead = useEditorStore((s) => s.setPlayhead);
   const setIsPlaying = useEditorStore((s) => s.setIsPlaying);
   const setSelection = useEditorStore((s) => s.setSelection);
+  const selection = useEditorStore((s) => s.selection);
+  const updateBlurOverlay = useEditorStore((s) => s.updateBlurOverlay);
+  const updateTextOverlay = useEditorStore((s) => s.updateTextOverlay);
+  const updateImageOverlay = useEditorStore((s) => s.updateImageOverlay);
   const toggleMasterMute = useEditorStore((s) => s.toggleMasterMute);
   const setAspectRatio = useEditorStore((s) => s.setAspectRatio);
   const getTotalDuration = useEditorStore((s) => s.getTotalDuration);
@@ -199,12 +203,38 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             ref={canvasRef}
             width={width}
             height={height}
-            onClick={(e) => {
+            onPointerDown={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const pctX = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
               const pctY = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
 
-              // Check text overlays near click first
+              const startDragOverlay = (
+                kind: 'blur' | 'text' | 'image',
+                id: string,
+                origX: number,
+                origY: number
+              ) => {
+                setSelection({ kind, id });
+                const startClientX = e.clientX;
+                const startClientY = e.clientY;
+                const onMove = (ev: PointerEvent) => {
+                  const dxPct = ((ev.clientX - startClientX) / Math.max(1, rect.width)) * 100;
+                  const dyPct = ((ev.clientY - startClientY) / Math.max(1, rect.height)) * 100;
+                  const nx = Math.max(0, Math.min(100, Math.round(origX + dxPct)));
+                  const ny = Math.max(0, Math.min(100, Math.round(origY + dyPct)));
+                  if (kind === 'blur') updateBlurOverlay(id, { x: nx, y: ny }, false);
+                  if (kind === 'text') updateTextOverlay(id, { x: nx, y: ny }, false);
+                  if (kind === 'image') updateImageOverlay(id, { x: nx, y: ny }, false);
+                };
+                const onUp = () => {
+                  window.removeEventListener('pointermove', onMove);
+                  window.removeEventListener('pointerup', onUp);
+                };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+              };
+
+              // Check text overlays near pointer first
               const hitText = [...project.textOverlays]
                 .reverse()
                 .find(
@@ -215,26 +245,26 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     Math.abs(pctY - t.y) < 12
                 );
               if (hitText) {
-                setSelection({ kind: 'text', id: hitText.id });
+                startDragOverlay('text', hitText.id, hitText.x, hitText.y);
                 return;
               }
 
-              // Check blur overlays near click
+              // Check blur overlays near pointer
               const hitBlur = [...(project.blurOverlays || [])]
                 .reverse()
                 .find(
                   (b) =>
                     playhead >= b.startTime &&
                     playhead <= b.startTime + b.duration &&
-                    Math.abs(pctX - b.x) < Math.max(8, b.width / 2) &&
-                    Math.abs(pctY - b.y) < Math.max(8, b.height / 2)
+                    Math.abs(pctX - b.x) < Math.max(10, b.width / 2) &&
+                    Math.abs(pctY - b.y) < Math.max(10, b.height / 2)
                 );
               if (hitBlur) {
-                setSelection({ kind: 'blur', id: hitBlur.id });
+                startDragOverlay('blur', hitBlur.id, hitBlur.x, hitBlur.y);
                 return;
               }
 
-              // Check image/PiP overlays near click
+              // Check image/PiP overlays near pointer
               const hitImg = [...project.imageOverlays]
                 .reverse()
                 .find(
@@ -245,7 +275,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     Math.abs(pctY - o.y) < Math.max(12, o.width / 2)
                 );
               if (hitImg) {
-                setSelection({ kind: 'image', id: hitImg.id });
+                startDragOverlay('image', hitImg.id, hitImg.x, hitImg.y);
                 return;
               }
 
@@ -266,8 +296,27 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 setSelection({ kind: 'video', id: activeClip.id });
               }
             }}
-            className="w-full h-full object-contain block cursor-pointer"
+            className="w-full h-full object-contain block cursor-pointer touch-none"
           />
+
+          {/* Selection outline for active Blur Overlay */}
+          {selection?.kind === 'blur' &&
+            (() => {
+              const b = (project.blurOverlays || []).find((x) => x.id === selection.id);
+              if (!b || playhead < b.startTime || playhead > b.startTime + b.duration) return null;
+              return (
+                <div
+                  style={{
+                    left: `${b.x}%`,
+                    top: `${b.y}%`,
+                    width: `${b.width}%`,
+                    height: `${b.height}%`,
+                    transform: `translate(-50%, -50%) rotate(${b.rotation}deg)`,
+                  }}
+                  className="absolute border-2 border-dashed border-purple-400 pointer-events-none"
+                />
+              );
+            })()}
           {project.videoClips.length === 0 && (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
               <p className="text-sm font-medium text-slate-400">Preview Canvas ({width}×{height})</p>

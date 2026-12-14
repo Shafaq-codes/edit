@@ -646,6 +646,14 @@ function traceBlurShapePath(
   }
 }
 
+let blurTinyCanvas: HTMLCanvasElement | null = null;
+function getBlurTinyCanvas(w: number, h: number): HTMLCanvasElement {
+  if (!blurTinyCanvas) blurTinyCanvas = document.createElement('canvas');
+  if (blurTinyCanvas.width !== w) blurTinyCanvas.width = w;
+  if (blurTinyCanvas.height !== h) blurTinyCanvas.height = h;
+  return blurTinyCanvas;
+}
+
 function drawBlurOverlay(
   ctx: CanvasRenderingContext2D,
   b: BlurOverlay,
@@ -657,6 +665,19 @@ function drawBlurOverlay(
   if (!sctx) return;
   sctx.clearRect(0, 0, canvasW, canvasH);
   sctx.drawImage(ctx.canvas, 0, 0);
+
+  // Cross-browser guaranteed blur: downscale proportional to blurAmount, then upscale with smoothing
+  const divisor = Math.max(2, Math.min(28, Math.round(b.blurAmount * 0.75)));
+  const tinyW = Math.max(8, Math.round(canvasW / divisor));
+  const tinyH = Math.max(8, Math.round(canvasH / divisor));
+  const tiny = getBlurTinyCanvas(tinyW, tinyH);
+  const tctx = tiny.getContext('2d');
+  if (tctx) {
+    tctx.imageSmoothingEnabled = true;
+    tctx.imageSmoothingQuality = 'high';
+    tctx.clearRect(0, 0, tinyW, tinyH);
+    tctx.drawImage(snap, 0, 0, tinyW, tinyH);
+  }
 
   const cx = (b.x / 100) * canvasW;
   const cy = (b.y / 100) * canvasH;
@@ -672,8 +693,10 @@ function drawBlurOverlay(
 
   ctx.rotate((-b.rotation * Math.PI) / 180);
   ctx.translate(-cx, -cy);
-  ctx.filter = `blur(${Math.max(1, b.blurAmount)}px)`;
-  ctx.drawImage(snap, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.filter = `blur(${Math.max(1, Math.round(b.blurAmount * 0.6))}px)`;
+  ctx.drawImage(tctx ? tiny : snap, 0, 0, canvasW, canvasH);
   ctx.restore();
 }
 
