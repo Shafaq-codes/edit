@@ -206,8 +206,8 @@ export const Timeline: React.FC = () => {
 
     const longPressTimer = canPick
       ? window.setTimeout(() => {
-          activatePick(startX, startY);
-        }, 220)
+        activatePick(startX, startY);
+      }, 220)
       : null;
 
     const onMove = (ev: MouseEvent) => {
@@ -297,23 +297,23 @@ export const Timeline: React.FC = () => {
     zoom >= 450
       ? 0.2
       : zoom >= 220
-      ? 0.5
-      : zoom >= 110
-      ? 1
-      : zoom >= 55
-      ? 2
-      : zoom >= 25
-      ? 5
-      : zoom >= 12
-      ? 10
-      : 30;
+        ? 0.5
+        : zoom >= 110
+          ? 1
+          : zoom >= 55
+            ? 2
+            : zoom >= 25
+              ? 5
+              : zoom >= 12
+                ? 10
+                : 30;
   const ticks: number[] = [];
   for (let s = 0; s <= totalDur; s = Number((s + stepSec).toFixed(2))) {
     ticks.push(s);
   }
 
   return (
-    <div className="h-72 border-t border-slate-800 bg-[#0B0F17] flex flex-col shrink-0 select-none">
+    <div className="h-56 md:h-72 border-t border-slate-800 bg-[#0B0F17] flex flex-col shrink-0 select-none">
       {/* Timeline Toolbar */}
       <div className="h-10 border-b border-slate-800 bg-[#0F1521] px-3 flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -393,11 +393,10 @@ export const Timeline: React.FC = () => {
                     ? 'Unlink overlay from main clip above'
                     : 'Link selected overlay clip to the main clip above so both shift together'
                 }
-                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border disabled:opacity-40 cursor-pointer shrink-0 ${
-                  isLinked
-                    ? 'bg-amber-600/25 border-amber-500/60 text-amber-300'
-                    : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
-                }`}
+                className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border disabled:opacity-40 cursor-pointer shrink-0 ${isLinked
+                  ? 'bg-amber-600/25 border-amber-500/60 text-amber-300'
+                  : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  }`}
               >
                 <Link2 className="w-3.5 h-3.5 text-amber-400" /> {isLinked ? 'Linked' : 'Link'}
               </button>
@@ -420,11 +419,11 @@ export const Timeline: React.FC = () => {
               const targetClip = isOv
                 ? (project.overlayClips || []).find((c) => c.id === selection.id)
                 : (selection?.kind === 'video'
-                    ? project.videoClips.find((c) => c.id === selection.id)
-                    : undefined) ||
-                  project.videoClips.find(
-                    (c) => playhead >= c.startTime && playhead <= c.startTime + c.duration
-                  );
+                  ? project.videoClips.find((c) => c.id === selection.id)
+                  : undefined) ||
+                project.videoClips.find(
+                  (c) => playhead >= c.startTime && playhead <= c.startTime + c.duration
+                );
               if (!targetClip) {
                 setStatusMessage('Select or place the red line on a video/overlay clip first.');
                 return;
@@ -461,11 +460,11 @@ export const Timeline: React.FC = () => {
             const activeClip = isOv
               ? (project.overlayClips || []).find((c) => c.id === selection.id)
               : (selection?.kind === 'video'
-                  ? project.videoClips.find((c) => c.id === selection.id)
-                  : undefined) ||
-                project.videoClips.find(
-                  (c) => playhead >= c.startTime && playhead <= c.startTime + c.duration
-                );
+                ? project.videoClips.find((c) => c.id === selection.id)
+                : undefined) ||
+              project.videoClips.find(
+                (c) => playhead >= c.startTime && playhead <= c.startTime + c.duration
+              );
             if (!activeClip) return null;
             return (
               <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded px-2 py-0.5 shrink-0">
@@ -502,16 +501,15 @@ export const Timeline: React.FC = () => {
           })()}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="hidden sm:flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setSnapEnabled(!snapEnabled)}
             title="Snap to clips & beat markers"
-            className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border cursor-pointer ${
-              snapEnabled
-                ? 'bg-indigo-600/25 text-indigo-300 border-indigo-500/50'
-                : 'bg-slate-800 text-slate-400 border-slate-700'
-            }`}
+            className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border cursor-pointer ${snapEnabled
+              ? 'bg-indigo-600/25 text-indigo-300 border-indigo-500/50'
+              : 'bg-slate-800 text-slate-400 border-slate-700'
+              }`}
           >
             <Magnet className="w-3.5 h-3.5" /> Snap
           </button>
@@ -660,11 +658,10 @@ export const Timeline: React.FC = () => {
                     onMouseDown={(e) =>
                       startDrag(e, 'move', 'text', t.id, t.startTime, t.duration, 0)
                     }
-                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center text-[11px] font-medium truncate cursor-move border ${
-                      isSel
-                        ? 'bg-violet-600/40 border-violet-400 text-white'
-                        : 'bg-violet-900/35 border-violet-700/60 text-violet-200'
-                    }`}
+                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center text-[11px] font-medium truncate cursor-move border ${isSel
+                      ? 'bg-violet-600/40 border-violet-400 text-white'
+                      : 'bg-violet-900/35 border-violet-700/60 text-violet-200'
+                      }`}
                   >
                     <div
                       onMouseDown={(e) =>
@@ -692,11 +689,10 @@ export const Timeline: React.FC = () => {
                     onMouseDown={(e) =>
                       startDrag(e, 'move', 'image', ov.id, ov.startTime, ov.duration, 0)
                     }
-                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${
-                      isSel
-                        ? 'bg-cyan-600/40 border-cyan-400 text-white'
-                        : 'bg-cyan-900/35 border-cyan-700/60 text-cyan-200'
-                    }`}
+                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${isSel
+                      ? 'bg-cyan-600/40 border-cyan-400 text-white'
+                      : 'bg-cyan-900/35 border-cyan-700/60 text-cyan-200'
+                      }`}
                   >
                     <ImageIcon className="w-3 h-3 shrink-0" />
                     <span className="truncate">{ov.name}</span>
@@ -713,11 +709,10 @@ export const Timeline: React.FC = () => {
                     onMouseDown={(e) =>
                       startDrag(e, 'move', 'blur', b.id, b.startTime, b.duration, 0)
                     }
-                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${
-                      isSel
-                        ? 'bg-purple-600/45 border-purple-400 text-white'
-                        : 'bg-purple-900/40 border-purple-700/60 text-purple-200'
-                    }`}
+                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${isSel
+                      ? 'bg-purple-600/45 border-purple-400 text-white'
+                      : 'bg-purple-900/40 border-purple-700/60 text-purple-200'
+                      }`}
                   >
                     <div
                       onMouseDown={(e) =>
@@ -789,13 +784,12 @@ export const Timeline: React.FC = () => {
                         c.sourceDuration
                       )
                     }
-                    className={`absolute top-2 bottom-2 rounded-md overflow-hidden cursor-move border flex flex-col justify-between ${
-                      pickedUpClip?.id === c.id
-                        ? 'scale-90 opacity-40 border-indigo-400 ring-2 ring-indigo-400 bg-indigo-950/60'
-                        : isSel
+                    className={`absolute top-2 bottom-2 rounded-md overflow-hidden cursor-move border flex flex-col justify-between ${pickedUpClip?.id === c.id
+                      ? 'scale-90 opacity-40 border-indigo-400 ring-2 ring-indigo-400 bg-indigo-950/60'
+                      : isSel
                         ? 'border-indigo-400 ring-1 ring-indigo-400 bg-indigo-950/60'
                         : 'border-slate-700 bg-slate-800/80 hover:border-slate-500'
-                    }`}
+                      }`}
                   >
                     {asset?.thumbnailUrl && (
                       <div
@@ -891,11 +885,10 @@ export const Timeline: React.FC = () => {
                         setTransType(c.transitionIn.type === 'none' ? 'dissolve' : c.transitionIn.type);
                         setTransDur(c.transitionIn.duration || 0.6);
                       }}
-                      className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center z-20 border cursor-pointer ${
-                        hasTrans
-                          ? 'bg-indigo-600 border-white text-white'
-                          : 'bg-slate-900 hover:bg-indigo-600 border-slate-400 text-white'
-                      }`}
+                      className={`absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center z-20 border cursor-pointer ${hasTrans
+                        ? 'bg-indigo-600 border-white text-white'
+                        : 'bg-slate-900 hover:bg-indigo-600 border-slate-400 text-white'
+                        }`}
                     >
                       {hasTrans ? <Sparkles className="w-2.5 h-2.5" /> : <Plus className="w-3 h-3" />}
                     </button>
@@ -932,13 +925,12 @@ export const Timeline: React.FC = () => {
                           c.sourceDuration
                         )
                       }
-                      className={`absolute top-1.5 bottom-1.5 rounded-md overflow-hidden cursor-move border flex flex-col justify-between ${
-                        pickedUpClip?.id === c.id
-                          ? 'scale-90 opacity-40 border-sky-400 ring-2 ring-sky-400 bg-sky-950/60'
-                          : isSel
+                      className={`absolute top-1.5 bottom-1.5 rounded-md overflow-hidden cursor-move border flex flex-col justify-between ${pickedUpClip?.id === c.id
+                        ? 'scale-90 opacity-40 border-sky-400 ring-2 ring-sky-400 bg-sky-950/60'
+                        : isSel
                           ? 'border-sky-400 ring-1 ring-sky-400 bg-sky-950/60'
                           : 'border-sky-800/70 bg-sky-950/35 hover:border-sky-500'
-                      }`}
+                        }`}
                     >
                       {asset?.thumbnailUrl && (
                         <div
@@ -1063,13 +1055,12 @@ export const Timeline: React.FC = () => {
                         a.sourceDuration
                       )
                     }
-                    className={`absolute top-1.5 bottom-1.5 rounded border overflow-hidden cursor-move flex flex-col justify-between ${
-                      pickedUpClip?.id === a.id
-                        ? 'scale-90 opacity-40 bg-emerald-900/50 border-emerald-400 ring-2 ring-emerald-400 text-white'
-                        : isSel
+                    className={`absolute top-1.5 bottom-1.5 rounded border overflow-hidden cursor-move flex flex-col justify-between ${pickedUpClip?.id === a.id
+                      ? 'scale-90 opacity-40 bg-emerald-900/50 border-emerald-400 ring-2 ring-emerald-400 text-white'
+                      : isSel
                         ? 'bg-emerald-900/50 border-emerald-400 text-white'
                         : 'bg-emerald-950/50 border-emerald-700/60 text-emerald-200'
-                    }`}
+                      }`}
                   >
                     <div
                       onMouseDown={(e) =>
@@ -1128,9 +1119,8 @@ export const Timeline: React.FC = () => {
           {/* Playhead Vertical Line */}
           <div
             style={{ left: 112 + playhead * zoom }}
-            className={`absolute top-0 bottom-0 w-0.5 bg-rose-500 z-30 pointer-events-none ${
-              isScrubbing ? 'opacity-100' : 'opacity-90'
-            }`}
+            className={`absolute top-0 bottom-0 w-0.5 bg-rose-500 z-30 pointer-events-none ${isScrubbing ? 'opacity-100' : 'opacity-90'
+              }`}
           >
             <div className="w-3 h-3 -ml-[5px] bg-rose-500 rotate-45 -mt-1" />
           </div>
@@ -1197,11 +1187,10 @@ export const Timeline: React.FC = () => {
                   key={tr.id}
                   type="button"
                   onClick={() => setTransType(tr.id)}
-                  className={`py-2 px-2 rounded-lg border text-[11px] font-medium cursor-pointer ${
-                    transType === tr.id
-                      ? 'bg-indigo-600 border-indigo-400 text-white'
-                      : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
-                  }`}
+                  className={`py-2 px-2 rounded-lg border text-[11px] font-medium cursor-pointer ${transType === tr.id
+                    ? 'bg-indigo-600 border-indigo-400 text-white'
+                    : 'bg-slate-900 hover:bg-slate-800 border-slate-700 text-slate-300'
+                    }`}
                 >
                   {tr.label}
                 </button>

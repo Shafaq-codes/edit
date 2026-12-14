@@ -24,6 +24,7 @@ import {
 import { detectPrimaryFaceBox } from '../engine/aiVision';
 import { analyzeVideoStabilization } from '../engine/stabilizer';
 import { detectBeatsFromBlob } from '../engine/beatDetector';
+import { buildSmoothSlowMoCache, hasSmoothSlowMoCache } from '../engine/slowMoCache';
 import type { MediaElementCache } from '../engine/compositor';
 import { computeCurveDuration, SpeedCurveEditor } from './SpeedCurveEditor';
 import { BlurShapeIcon } from './BlurShapeIcon';
@@ -156,6 +157,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
   const [tab, setTab] = useState<'basic' | 'audio' | 'speed' | 'color' | 'smart'>('basic');
   const [speedMode, setSpeedMode] = useState<'normal' | 'curve'>('normal');
   const [stabProgress, setStabProgress] = useState<number | null>(null);
+  const [slowMoProgress, setSlowMoProgress] = useState<number | null>(null);
   const [detectingFace, setDetectingFace] = useState(false);
   const [detectingBeats, setDetectingBeats] = useState(false);
 
@@ -556,11 +558,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                 type="button"
                 title={s.label}
                 onClick={() => updateBlurOverlay(b.id, { shape: s.id })}
-                className={`py-1.5 px-1 rounded border flex items-center justify-center cursor-pointer ${
-                  b.shape === s.id
-                    ? 'bg-indigo-600 border-indigo-400 text-white'
-                    : 'bg-slate-900 border-slate-700 text-slate-300'
-                }`}
+                className={`py-1.5 px-1 rounded border flex items-center justify-center cursor-pointer ${b.shape === s.id
+                  ? 'bg-indigo-600 border-indigo-400 text-white'
+                  : 'bg-slate-900 border-slate-700 text-slate-300'
+                  }`}
               >
                 <BlurShapeIcon shape={s.id} className="w-5 h-5" />
               </button>
@@ -700,11 +701,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               key={item.id}
               type="button"
               onClick={() => setTab(item.id as typeof tab)}
-              className={`py-2.5 flex flex-col items-center gap-1 text-[10px] font-medium border-b-2 cursor-pointer ${
-                active
-                  ? 'border-indigo-500 text-indigo-400 bg-[#0F1521]'
-                  : 'border-transparent text-slate-400 hover:text-slate-200'
-              }`}
+              className={`py-2.5 flex flex-col items-center gap-1 text-[10px] font-medium border-b-2 cursor-pointer ${active
+                ? 'border-indigo-500 text-indigo-400 bg-[#0F1521]'
+                : 'border-transparent text-slate-400 hover:text-slate-200'
+                }`}
             >
               <Icon className="w-3.5 h-3.5" />
               <span>{item.label}</span>
@@ -725,11 +725,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                     key={m}
                     type="button"
                     onClick={() => updateVideoClip(clip.id, { fitMode: m })}
-                    className={`py-1.5 rounded border text-[11px] font-medium cursor-pointer ${
-                      clip.fitMode === m
-                        ? 'bg-indigo-600 text-white border-indigo-500'
-                        : 'bg-slate-900 text-slate-300 border-slate-700'
-                    }`}
+                    className={`py-1.5 rounded border text-[11px] font-medium cursor-pointer ${clip.fitMode === m
+                      ? 'bg-indigo-600 text-white border-indigo-500'
+                      : 'bg-slate-900 text-slate-300 border-slate-700'
+                      }`}
                   >
                     {m === 'contain' ? 'Fit' : m === 'cover' ? 'Fill' : 'Blur BG'}
                   </button>
@@ -825,22 +824,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               <button
                 type="button"
                 onClick={() => updateVideoClip(clip.id, { flipH: !clip.flipH })}
-                className={`flex-1 py-1.5 rounded border flex items-center justify-center gap-1 cursor-pointer ${
-                  clip.flipH
-                    ? 'bg-indigo-600/30 border-indigo-500 text-indigo-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-300'
-                }`}
+                className={`flex-1 py-1.5 rounded border flex items-center justify-center gap-1 cursor-pointer ${clip.flipH
+                  ? 'bg-indigo-600/30 border-indigo-500 text-indigo-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-300'
+                  }`}
               >
                 <FlipHorizontal className="w-3.5 h-3.5" /> Flip H
               </button>
               <button
                 type="button"
                 onClick={() => updateVideoClip(clip.id, { flipV: !clip.flipV })}
-                className={`flex-1 py-1.5 rounded border flex items-center justify-center gap-1 cursor-pointer ${
-                  clip.flipV
-                    ? 'bg-indigo-600/30 border-indigo-500 text-indigo-300'
-                    : 'bg-slate-900 border-slate-700 text-slate-300'
-                }`}
+                className={`flex-1 py-1.5 rounded border flex items-center justify-center gap-1 cursor-pointer ${clip.flipV
+                  ? 'bg-indigo-600/30 border-indigo-500 text-indigo-300'
+                  : 'bg-slate-900 border-slate-700 text-slate-300'
+                  }`}
               >
                 <FlipVertical className="w-3.5 h-3.5" /> Flip V
               </button>
@@ -929,22 +926,20 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               <button
                 type="button"
                 onClick={() => setSpeedMode('normal')}
-                className={`py-1.5 rounded border text-[11px] font-semibold cursor-pointer ${
-                  speedMode === 'normal'
-                    ? 'bg-indigo-600 text-white border-indigo-500'
-                    : 'bg-slate-900 text-slate-300 border-slate-700'
-                }`}
+                className={`py-1.5 rounded border text-[11px] font-semibold cursor-pointer ${speedMode === 'normal'
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-slate-900 text-slate-300 border-slate-700'
+                  }`}
               >
                 Normal
               </button>
               <button
                 type="button"
                 onClick={() => setSpeedMode('curve')}
-                className={`py-1.5 rounded border text-[11px] font-semibold cursor-pointer ${
-                  speedMode === 'curve'
-                    ? 'bg-indigo-600 text-white border-indigo-500'
-                    : 'bg-slate-900 text-slate-300 border-slate-700'
-                }`}
+                className={`py-1.5 rounded border text-[11px] font-semibold cursor-pointer ${speedMode === 'curve'
+                  ? 'bg-indigo-600 text-white border-indigo-500'
+                  : 'bg-slate-900 text-slate-300 border-slate-700'
+                  }`}
               >
                 Curve
               </button>
@@ -1041,6 +1036,58 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                   onSeekRatio={(ratio) => setPlayhead(clip.startTime + ratio * clip.duration)}
                 />
               </>
+            )}
+
+            {/* Smooth Slow-Mo Button (available in Curve mode OR Normal mode when speed < 1x) */}
+            {(speedMode === 'curve' || clip.speed < 1) && clip.mediaType === 'video' && (
+              <div className="border-t border-slate-800 pt-2">
+                {(() => {
+                  const isReady = Boolean(clip.smoothSlowMo && hasSmoothSlowMoCache(clip.id));
+                  return (
+                    <button
+                      type="button"
+                      disabled={slowMoProgress !== null}
+                      onClick={async () => {
+                        if (isReady) {
+                          updateVideoClip(clip.id, { smoothSlowMo: false });
+                          setStatusMessage('Smooth Slow-Mo turned off.');
+                          return;
+                        }
+                        const url = mediaUrls[clip.mediaId];
+                        if (!url) return;
+                        setSlowMoProgress(0);
+                        try {
+                          const span = Math.max(0.2, clip.duration * clip.speed);
+                          const count = await buildSmoothSlowMoCache(
+                            clip.id,
+                            url,
+                            clip.sourceStart,
+                            span,
+                            (pct) => setSlowMoProgress(pct)
+                          );
+                          updateVideoClip(clip.id, { smoothSlowMo: true });
+                          setStatusMessage(`Smooth Slow-Mo ready (${count} interpolated frames)!`);
+                        } catch {
+                          setStatusMessage('Failed to generate smooth slow-mo frames.');
+                        } finally {
+                          setSlowMoProgress(null);
+                        }
+                      }}
+                      className={`w-full py-1.5 px-3 rounded-lg border text-[11px] font-semibold cursor-pointer disabled:opacity-60 ${
+                        isReady
+                          ? 'bg-emerald-600/25 border-emerald-500/60 text-emerald-300'
+                          : 'bg-amber-600/20 hover:bg-amber-600/35 border-amber-500/50 text-amber-300'
+                      }`}
+                    >
+                      {slowMoProgress !== null
+                        ? `Generating Smooth Slow-Mo (${slowMoProgress}%)...`
+                        : isReady
+                        ? 'Smooth Slow-Mo Active ✓ (Click to Turn Off)'
+                        : 'Make Slow-Mo Smooth (Frame Blend)'}
+                    </button>
+                  );
+                })()}
+              </div>
             )}
           </>
         )}
@@ -1271,11 +1318,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                           bgRemoval: { ...clip.bgRemoval, mode: 'transparent' },
                         })
                       }
-                      className={`py-1.5 rounded border text-[11px] cursor-pointer ${
-                        clip.bgRemoval.mode === 'transparent'
-                          ? 'bg-cyan-600 text-white border-cyan-500'
-                          : 'bg-slate-900 text-slate-300 border-slate-700'
-                      }`}
+                      className={`py-1.5 rounded border text-[11px] cursor-pointer ${clip.bgRemoval.mode === 'transparent'
+                        ? 'bg-cyan-600 text-white border-cyan-500'
+                        : 'bg-slate-900 text-slate-300 border-slate-700'
+                        }`}
                     >
                       Transparent
                     </button>
@@ -1286,11 +1332,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                           bgRemoval: { ...clip.bgRemoval, mode: 'color' },
                         })
                       }
-                      className={`py-1.5 rounded border text-[11px] cursor-pointer ${
-                        clip.bgRemoval.mode === 'color'
-                          ? 'bg-cyan-600 text-white border-cyan-500'
-                          : 'bg-slate-900 text-slate-300 border-slate-700'
-                      }`}
+                      className={`py-1.5 rounded border text-[11px] cursor-pointer ${clip.bgRemoval.mode === 'color'
+                        ? 'bg-cyan-600 text-white border-cyan-500'
+                        : 'bg-slate-900 text-slate-300 border-slate-700'
+                        }`}
                     >
                       Solid Color
                     </button>

@@ -167,6 +167,7 @@ export interface VideoClip {
   keyframes?: ClipKeyframe[];
   linkedMainClipId?: string;
   linkedOffset?: number;
+  smoothSlowMo?: boolean;
 }
 
 export interface AudioClip {

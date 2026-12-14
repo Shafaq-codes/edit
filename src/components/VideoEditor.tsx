@@ -15,6 +15,8 @@ import {
   Image as ImageIcon,
   FileAudio,
   Trash2,
+  Sliders,
+  X,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { type TransitionType } from '../types/editor';
@@ -79,6 +81,7 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
   const [leftTab, setLeftTab] = useState<'media' | 'text' | 'transitions' | 'beats'>('media');
   const [exportModal, setExportModal] = useState<'video' | 'audio' | 'photo' | null>(null);
   const [detectingBeats, setDetectingBeats] = useState(false);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
 
   const mediaInputRef = useRef<HTMLInputElement | null>(null);
   const audioInputRef = useRef<HTMLInputElement | null>(null);
@@ -185,24 +188,25 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
   return (
     <div className="h-screen w-screen bg-[#0B0F17] text-slate-100 flex flex-col overflow-hidden">
       {/* Top Bar */}
-      <header className="h-12 border-b border-slate-800 bg-[#0F1521] px-3 flex items-center justify-between gap-3 shrink-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="h-12 border-b border-slate-800 bg-[#0F1521] px-2 md:px-3 flex items-center justify-between gap-2 md:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 md:gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => void handleBack()}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2 md:px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer shrink-0"
           >
-            <ArrowLeft className="w-3.5 h-3.5" /> Projects
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Projects</span>
           </button>
 
           <input
             type="text"
             value={project.name}
             onChange={(e) => renameProject(e.target.value)}
-            className="bg-transparent hover:bg-slate-900 focus:bg-slate-900 border border-transparent focus:border-indigo-500 rounded px-2 py-1 text-sm font-semibold text-white focus:outline-none w-44 truncate"
+            className="bg-transparent hover:bg-slate-900 focus:bg-slate-900 border border-transparent focus:border-indigo-500 rounded px-1.5 md:px-2 py-1 text-xs md:text-sm font-semibold text-white focus:outline-none w-24 sm:w-36 md:w-44 truncate"
           />
 
-          <span className="text-[11px] text-slate-400 hidden sm:inline">
+          <span className="text-[11px] text-slate-400 hidden md:inline">
             {isSaving
               ? 'Saving...'
               : lastSavedAt
@@ -217,19 +221,19 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
               void persistProject(firstThumb);
             }}
             title="Save now (Ctrl+S)"
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
+            className="hidden md:inline-flex p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
           >
             <Save className="w-4 h-4" />
           </button>
 
-          <div className="h-4 w-px bg-slate-700 mx-0.5" />
+          <div className="hidden md:block h-4 w-px bg-slate-700 mx-0.5" />
 
           <button
             type="button"
             onClick={undo}
             disabled={past.length === 0}
             title="Undo (Ctrl+Z)"
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded disabled:opacity-35 cursor-pointer"
+            className="hidden md:inline-flex p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded disabled:opacity-35 cursor-pointer"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -238,18 +242,27 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
             onClick={redo}
             disabled={future.length === 0}
             title="Redo (Ctrl+Y)"
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded disabled:opacity-35 cursor-pointer"
+            className="hidden md:inline-flex p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded disabled:opacity-35 cursor-pointer"
           >
             <Redo2 className="w-4 h-4" />
           </button>
         </div>
 
         {/* Export */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
+          {selection && (
+            <button
+              type="button"
+              onClick={() => setMobileInspectorOpen(true)}
+              className="md:hidden inline-flex items-center gap-1 px-2 py-1.5 rounded-md bg-slate-800 text-xs font-medium text-cyan-300 border border-slate-700 cursor-pointer"
+            >
+              <Sliders className="w-3.5 h-3.5" /> Edit
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setExportModal('audio')}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-300 border border-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 md:px-2.5 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-medium text-emerald-300 border border-slate-700 cursor-pointer"
           >
             <Music className="w-3.5 h-3.5" /> MP3
           </button>
@@ -257,19 +270,21 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
           <button
             type="button"
             onClick={() => setExportModal('video')}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2.5 md:px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Export Video
+            <Download className="w-3.5 h-3.5" />
+            <span>Export</span>
+            <span className="hidden sm:inline">Video</span>
           </button>
         </div>
       </header>
 
       {/* Main Middle Area */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Left Sidebar */}
+        {/* Left Sidebar (Desktop only; on mobile use timeline + buttons) */}
         <aside
           data-media-dropzone="true"
-          className={`w-72 border-r bg-[#0F1521] flex flex-col shrink-0 min-h-0 ${
+          className={`hidden md:flex w-72 border-r bg-[#0F1521] flex-col shrink-0 min-h-0 ${
             pickedUpClip ? 'border-indigo-400 ring-2 ring-inset ring-indigo-500/60' : 'border-slate-800'
           }`}
         >
@@ -600,9 +615,34 @@ export const VideoEditor: React.FC<VideoEditorProps> = ({ onBackHome }) => {
           onExportFrame={() => setExportModal('photo')}
         />
 
-        {/* Right Inspector */}
-        <InspectorPanel cacheRef={cacheRef} />
+        {/* Right Inspector (Desktop side panel) */}
+        <div className="hidden md:flex shrink-0 min-h-0">
+          <InspectorPanel cacheRef={cacheRef} />
+        </div>
       </div>
+
+      {/* Mobile Inspector Bottom Drawer */}
+      {mobileInspectorOpen && (
+        <div className="fixed inset-0 z-50 bg-black/65 md:hidden flex flex-col justify-end">
+          <div className="bg-[#0F1521] border-t border-slate-700 rounded-t-xl max-h-[75vh] flex flex-col overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Edit Selected Clip
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileInspectorOpen(false)}
+                className="p-1 text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto [&>aside]:w-full [&>aside]:border-l-0">
+              <InspectorPanel cacheRef={cacheRef} />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Bottom Timeline */}
       <Timeline />

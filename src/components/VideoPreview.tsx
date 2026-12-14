@@ -19,8 +19,10 @@ import {
   computeSourceTime,
   preloadSegmenterIfNeeded,
   renderFrame,
+  sampleSpeedCurve,
   type MediaElementCache,
 } from '../engine/compositor';
+import { hasSmoothSlowMoCache } from '../engine/slowMoCache';
 import { sharedAudioEngine } from '../engine/audioEngine';
 import { formatTime } from '../utils/mediaUtils';
 
@@ -98,17 +100,28 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     for (const clip of activeVideoClips) {
       const v = cacheRef.current.videos.get(clip.mediaId);
       if (!v || v.readyState < 1) continue;
-      const targetT = computeSourceTime(clip, playhead - clip.startTime);
-      const diff = Math.abs(v.currentTime - targetT);
-      if (!isPlaying || diff > 0.14 || clip.reverse || clip.freezeFrame || clip.speedCurve.length >= 2) {
-        if (diff > 0.02) {
-          v.currentTime = targetT;
-        }
+      if (isPlaying && clip.smoothSlowMo && hasSmoothSlowMoCache(clip.id)) {
+        if (!v.paused) v.pause();
+        continue;
       }
-      if (isPlaying && !clip.freezeFrame && !clip.reverse && clip.speedCurve.length < 2) {
-        v.playbackRate = Math.max(0.25, Math.min(4, clip.speed));
+
+      const localT = playhead - clip.startTime;
+      const targetT = computeSourceTime(clip, localT);
+      const diff = Math.abs(v.currentTime - targetT);
+      const needsSeek = !isPlaying || clip.reverse || clip.freezeFrame || diff > 0.3;
+
+      if (needsSeek && diff > 0.02) {
+        v.currentTime = targetT;
+      }
+      if (isPlaying && !clip.freezeFrame && !clip.reverse) {
+        const u = Math.max(0, Math.min(1, localT / Math.max(0.01, clip.duration)));
+        const liveSpeed =
+          clip.speedCurve.length >= 2
+            ? sampleSpeedCurve(clip.speedCurve, u)
+            : clip.speed;
+        v.playbackRate = Math.max(0.1, Math.min(4, liveSpeed));
         if (v.paused) {
-          void v.play().catch(() => {});
+          void v.play().catch(() => { });
         }
       } else if (!v.paused) {
         v.pause();
@@ -267,7 +280,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
       </div>
 
       {/* Frame Ratio & Live Width/Height Bar */}
-      <div className="h-9 border-t border-slate-800 bg-[#0D131F] px-4 flex items-center justify-between gap-3 shrink-0 text-xs">
+      <div className="h-9 border-t border-slate-800 bg-[#0D131F] px-2 md:px-4 flex items-center justify-between gap-2 md:gap-3 shrink-0 text-xs overflow-x-auto">
         <div className="flex items-center gap-2">
           <Ratio className="w-3.5 h-3.5 text-indigo-400" />
           <select
@@ -291,7 +304,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="hidden sm:flex items-center gap-3">
           {/* Live Width +/- */}
           <div className="flex items-center gap-1">
             <span className="text-slate-400 text-[11px]">W</span>
@@ -351,15 +364,15 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
       </div>
 
       {/* Transport Bar */}
-      <div className="h-12 border-t border-slate-800 bg-[#0F1521] px-4 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
+      <div className="h-12 border-t border-slate-800 bg-[#0F1521] px-2 md:px-4 flex items-center justify-between gap-1 shrink-0">
+        <div className="flex items-center gap-2 md:gap-3">
+          <div className="flex items-center gap-1.5 md:gap-2 text-[11px] md:text-xs font-mono text-slate-300">
             <span className="text-indigo-400 font-semibold">{formatTime(playhead)}</span>
             <span className="text-slate-600">/</span>
-            <span className="text-slate-400">{formatTime(totalDuration)}</span>
+            <span className="text-slate-400 hidden sm:inline">{formatTime(totalDuration)}</span>
           </div>
-          <div className="h-4 w-px bg-slate-700" />
-          <div className="flex items-center gap-1">
+          <div className="hidden sm:block h-4 w-px bg-slate-700" />
+          <div className="flex items-center gap-0.5 md:gap-1">
             <button
               type="button"
               onClick={undo}
@@ -389,7 +402,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               setIsPlaying(false);
               setPlayhead(0);
             }}
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
           >
             <SkipBack className="w-4 h-4" />
           </button>
@@ -410,7 +423,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               setIsPlaying(false);
               setPlayhead(totalDuration);
             }}
-            className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
+            className="hidden sm:inline-flex p-1.5 text-slate-300 hover:text-white hover:bg-slate-800 rounded cursor-pointer"
           >
             <SkipForward className="w-4 h-4" />
           </button>
@@ -421,19 +434,18 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             type="button"
             onClick={toggleMasterMute}
             title={project.masterMuted ? 'Unmute All Clips' : 'Mute All Clips'}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border cursor-pointer ${
-              project.masterMuted
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium border cursor-pointer ${project.masterMuted
                 ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                 : 'bg-slate-800 text-slate-300 border-slate-700 hover:text-white'
-            }`}
+              }`}
           >
             {project.masterMuted ? (
               <>
-                <VolumeX className="w-3.5 h-3.5" /> Muted All
+                <VolumeX className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Muted All</span>
               </>
             ) : (
               <>
-                <Volume2 className="w-3.5 h-3.5" /> Mute All Clips
+                <Volume2 className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Mute All Clips</span>
               </>
             )}
           </button>
@@ -442,10 +454,10 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
             type="button"
             onClick={onExportFrame}
             title="Save current frame as high-quality photo"
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-2 md:px-2.5 py-1 rounded text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5 text-cyan-400" />
-            <span>Snap Frame</span>
+            <span className="hidden sm:inline">Snap Frame</span>
           </button>
         </div>
       </div>

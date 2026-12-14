@@ -9,6 +9,7 @@ import type {
   VideoClip,
 } from '../types/editor';
 import { getSelfieSegmenter, segmentPersonMask } from './aiVision';
+import { getSmoothSlowMoPair } from './slowMoCache';
 import type { ImageSegmenter } from '@mediapipe/tasks-vision';
 
 export interface MediaElementCache {
@@ -60,7 +61,7 @@ export function computeSourceTime(clip: VideoClip, localTimelineTime: number): n
   return Math.max(0, Math.min(clip.sourceDuration - 0.02, clip.sourceStart + mappedOffset));
 }
 
-function sampleSpeedCurve(pts: SpeedCurvePoint[], u: number): number {
+export function sampleSpeedCurve(pts: SpeedCurvePoint[], u: number): number {
   if (u <= pts[0].t) return pts[0].speed;
   if (u >= pts[pts.length - 1].t) return pts[pts.length - 1].speed;
   for (let i = 0; i < pts.length - 1; i++) {
@@ -413,7 +414,19 @@ function drawSingleVideoClip(
       ctx.drawImage(sc, -drawW / 2, -drawH / 2, drawW, drawH);
     }
   } else {
-    ctx.drawImage(sourceEl, -drawW / 2, -drawH / 2, drawW, drawH);
+    const srcT = computeSourceTime(clip, localTime);
+    const pair = clip.smoothSlowMo ? getSmoothSlowMoPair(clip.id, srcT) : null;
+    if (pair) {
+      ctx.drawImage(pair.a, -drawW / 2, -drawH / 2, drawW, drawH);
+      if (pair.frac > 0.02) {
+        const prevAlpha = ctx.globalAlpha;
+        ctx.globalAlpha = prevAlpha * pair.frac;
+        ctx.drawImage(pair.b, -drawW / 2, -drawH / 2, drawW, drawH);
+        ctx.globalAlpha = prevAlpha;
+      }
+    } else {
+      ctx.drawImage(sourceEl, -drawW / 2, -drawH / 2, drawW, drawH);
+    }
   }
 
   // Face Brightness Boost (soft radial light over detected face or center-upper portrait area)
