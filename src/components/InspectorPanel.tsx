@@ -10,6 +10,7 @@ import {
   FlipHorizontal,
   FlipVertical,
   RotateCw,
+  RotateCcw,
   Minus,
   Plus,
 } from 'lucide-react';
@@ -718,7 +719,27 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
         {tab === 'basic' && (
           <>
             <div>
-              <label className="block text-slate-400 mb-1">Fit Mode</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-slate-400">Fit Mode</label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updateVideoClip(clip.id, {
+                      fitMode: 'contain',
+                      scale: 1,
+                      posX: 0,
+                      posY: 0,
+                      rotation: 0,
+                      flipH: false,
+                      flipV: false,
+                    })
+                  }
+                  title="Reset zoom, position, rotation, and flip"
+                  className="inline-flex items-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" /> Reset
+                </button>
+              </div>
               <div className="grid grid-cols-3 gap-1.5">
                 {(['contain', 'cover', 'blur-bg'] as const).map((m) => (
                   <button

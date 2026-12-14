@@ -12,6 +12,7 @@ import {
   Ratio,
   Minus,
   Plus,
+  RotateCcw,
 } from 'lucide-react';
 import { useEditorStore } from '../store/useEditorStore';
 import { ASPECT_RATIO_PRESETS } from '../types/editor';
@@ -409,6 +410,41 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               <Plus className="w-3 h-3" />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              const firstClip =
+                project.videoClips.find((c) => playhead >= c.startTime && playhead <= c.startTime + c.duration) ||
+                project.videoClips[0];
+              const asset = firstClip
+                ? project.mediaAssets.find((a) => a.id === firstClip.mediaId)
+                : undefined;
+              if (asset?.width && asset?.height) {
+                const origW = asset.width % 2 === 0 ? asset.width : asset.width + 1;
+                const origH = asset.height % 2 === 0 ? asset.height : asset.height + 1;
+                const matchedPreset = ASPECT_RATIO_PRESETS.find(
+                  (p) => Math.abs(p.width / p.height - origW / origH) < 0.02
+                );
+                if (matchedPreset) {
+                  setAspectRatio(matchedPreset);
+                } else {
+                  setAspectRatio({
+                    id: 'custom',
+                    label: `Original (${origW}×${origH})`,
+                    width: origW,
+                    height: origH,
+                  });
+                }
+              } else {
+                setAspectRatio(ASPECT_RATIO_PRESETS[0]);
+              }
+            }}
+            title="Reset frame to original video ratio"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-white text-[11px] cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" /> Reset
+          </button>
         </div>
       </div>
 
