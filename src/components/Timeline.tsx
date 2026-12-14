@@ -491,6 +491,24 @@ export const Timeline: React.FC = () => {
                       applyUpdate(activeClip.id, { opacity: val });
                     }
                   }}
+                  onDoubleClick={() => {
+                    const val = 100;
+                    const localT = Math.max(
+                      0,
+                      Math.min(activeClip.duration, playhead - activeClip.startTime)
+                    );
+                    const kfs = activeClip.keyframes || [];
+                    const nearIdx = kfs.findIndex((k) => Math.abs(k.time - localT) < 0.08);
+                    const applyUpdate = isOv ? updateOverlayClip : updateVideoClip;
+                    if (nearIdx !== -1) {
+                      const nextKfs = [...kfs];
+                      nextKfs[nearIdx] = { ...nextKfs[nearIdx], opacity: val };
+                      applyUpdate(activeClip.id, { opacity: val, keyframes: nextKfs });
+                    } else {
+                      applyUpdate(activeClip.id, { opacity: val });
+                    }
+                  }}
+                  title="Double-click to reset to 100%"
                   className="w-16 accent-cyan-400"
                 />
                 <span className="text-[11px] font-mono text-white w-8 text-right">
@@ -531,6 +549,8 @@ export const Timeline: React.FC = () => {
               max={800}
               value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))}
+              onDoubleClick={() => setZoom(70)}
+              title="Double-click to reset zoom"
               className="w-24 accent-indigo-500"
             />
             <button

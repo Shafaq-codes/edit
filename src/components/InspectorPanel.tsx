@@ -84,6 +84,7 @@ interface StepperSliderProps {
   min: number;
   max: number;
   step?: number;
+  defaultValue?: number;
   onChange: (val: number) => void;
 }
 
@@ -94,6 +95,7 @@ const StepperSlider: React.FC<StepperSliderProps> = ({
   min,
   max,
   step = 1,
+  defaultValue,
   onChange,
 }) => {
   const clamp = (v: number) => Math.max(min, Math.min(max, Number(v.toFixed(2))));
@@ -119,6 +121,10 @@ const StepperSlider: React.FC<StepperSliderProps> = ({
           step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
+          onDoubleClick={() => {
+            if (defaultValue !== undefined) onChange(defaultValue);
+          }}
+          title={defaultValue !== undefined ? 'Double-click to reset' : undefined}
           className="flex-1 min-w-0 accent-indigo-500"
         />
         <button
@@ -576,6 +582,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={2}
           max={50}
           step={1}
+          defaultValue={18}
           onChange={(val) => updateBlurOverlay(b.id, { blurAmount: val })}
         />
         <StepperSlider
@@ -585,6 +592,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={5}
           max={100}
           step={1}
+          defaultValue={28}
           onChange={(val) => updateBlurOverlay(b.id, { width: val })}
         />
         <StepperSlider
@@ -594,6 +602,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={5}
           max={100}
           step={1}
+          defaultValue={28}
           onChange={(val) => updateBlurOverlay(b.id, { height: val })}
         />
         <StepperSlider
@@ -603,6 +612,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={0}
           max={100}
           step={1}
+          defaultValue={50}
           onChange={(val) => updateBlurOverlay(b.id, { x: val })}
         />
         <StepperSlider
@@ -612,6 +622,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={0}
           max={100}
           step={1}
+          defaultValue={50}
           onChange={(val) => updateBlurOverlay(b.id, { y: val })}
         />
         <StepperSlider
@@ -621,6 +632,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
           min={-180}
           max={180}
           step={1}
+          defaultValue={0}
           onChange={(val) => updateBlurOverlay(b.id, { rotation: val })}
         />
       </aside>
@@ -764,6 +776,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               min={0.2}
               max={3}
               step={0.01}
+              defaultValue={1}
               onChange={(val) => {
                 const localT = Math.max(0, Math.min(clip.duration, playhead - clip.startTime));
                 const kfs = clip.keyframes || [];
@@ -785,6 +798,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               min={-100}
               max={100}
               step={1}
+              defaultValue={0}
               onChange={(val) => {
                 const localT = Math.max(0, Math.min(clip.duration, playhead - clip.startTime));
                 const kfs = clip.keyframes || [];
@@ -806,6 +820,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               min={-100}
               max={100}
               step={1}
+              defaultValue={0}
               onChange={(val) => {
                 const localT = Math.max(0, Math.min(clip.duration, playhead - clip.startTime));
                 const kfs = clip.keyframes || [];
@@ -827,6 +842,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
               min={-180}
               max={180}
               step={1}
+              defaultValue={0}
               onChange={(val) => {
                 const localT = Math.max(0, Math.min(clip.duration, playhead - clip.startTime));
                 const kfs = clip.keyframes || [];
@@ -887,6 +903,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                 max={200}
                 value={clip.volume}
                 onChange={(e) => updateVideoClip(clip.id, { volume: Number(e.target.value) })}
+                onDoubleClick={() => updateVideoClip(clip.id, { volume: 100 })}
+                title="Double-click to reset to 100%"
                 className="w-full accent-emerald-500"
               />
             </div>
@@ -921,6 +939,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                   step={0.1}
                   value={clip.fadeIn}
                   onChange={(e) => updateVideoClip(clip.id, { fadeIn: Number(e.target.value) })}
+                  onDoubleClick={() => updateVideoClip(clip.id, { fadeIn: 0 })}
+                  title="Double-click to reset to 0s"
                   className="w-full accent-emerald-500"
                 />
               </div>
@@ -933,6 +953,8 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                   step={0.1}
                   value={clip.fadeOut}
                   onChange={(e) => updateVideoClip(clip.id, { fadeOut: Number(e.target.value) })}
+                  onDoubleClick={() => updateVideoClip(clip.id, { fadeOut: 0 })}
+                  title="Double-click to reset to 0s"
                   className="w-full accent-emerald-500"
                 />
               </div>
@@ -988,6 +1010,15 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                         duration: Math.max(0.2, clip.duration * ratio),
                       });
                     }}
+                    onDoubleClick={() => {
+                      const ratio = clip.speed / 1;
+                      updateVideoClip(clip.id, {
+                        speed: 1,
+                        speedCurve: [],
+                        duration: Math.max(0.2, clip.duration * ratio),
+                      });
+                    }}
+                    title="Double-click to reset to 1.00x"
                     className="w-full accent-indigo-500"
                   />
                   <div className="flex justify-between text-[10px] text-slate-500 mt-1">
@@ -1173,6 +1204,15 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                       },
                     })
                   }
+                  onDoubleClick={() =>
+                    updateVideoClip(clip.id, {
+                      colorGrading: {
+                        ...clip.colorGrading,
+                        [key]: 0,
+                      },
+                    })
+                  }
+                  title="Double-click to reset to 0"
                   className="w-full accent-indigo-500"
                 />
               </div>
