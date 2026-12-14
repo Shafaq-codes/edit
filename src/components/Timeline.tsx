@@ -568,7 +568,9 @@ export const Timeline: React.FC = () => {
       <div
         ref={scrollRef}
         className={`flex-1 relative overflow-x-auto ${
-          (project.overlayClips || []).length > 0 ? 'overflow-y-auto' : 'overflow-y-hidden'
+          (project.overlayClips || []).length > 0 || (project.blurOverlays || []).length > 0
+            ? 'overflow-y-auto'
+            : 'overflow-y-hidden'
         }`}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('application/x-clipcraft-asset')) {
@@ -721,40 +723,61 @@ export const Timeline: React.FC = () => {
                   </div>
                 );
               })}
-
-              {(project.blurOverlays || []).map((b) => {
-                const isSel = selection?.kind === 'blur' && selection.id === b.id;
-                return (
-                  <div
-                    key={b.id}
-                    style={{ left: b.startTime * zoom, width: Math.max(24, b.duration * zoom) }}
-                    onMouseDown={(e) =>
-                      startDrag(e, 'move', 'blur', b.id, b.startTime, b.duration, 0)
-                    }
-                    className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${isSel
-                      ? 'bg-purple-600/45 border-purple-400 text-white'
-                      : 'bg-purple-900/40 border-purple-700/60 text-purple-200'
-                      }`}
-                  >
-                    <div
-                      onMouseDown={(e) =>
-                        startDrag(e, 'trim-left', 'blur', b.id, b.startTime, b.duration, 0)
-                      }
-                      className="w-1.5 h-full absolute left-0 top-0 cursor-ew-resize hover:bg-white/40"
-                    />
-                    <Droplets className="w-3 h-3 shrink-0" />
-                    <span className="truncate capitalize">{b.shape} Blur</span>
-                    <div
-                      onMouseDown={(e) =>
-                        startDrag(e, 'trim-right', 'blur', b.id, b.startTime, b.duration, 0)
-                      }
-                      className="w-1.5 h-full absolute right-0 top-0 cursor-ew-resize hover:bg-white/40"
-                    />
-                  </div>
-                );
-              })}
             </div>
           </div>
+
+          {/* Dedicated Blur Overlay Track (below Text so Text appears on top of Blur) */}
+          {(project.blurOverlays || []).length > 0 && (
+            <div className="h-12 flex border-b border-slate-800/80 bg-[#0D131F]">
+              <div className="w-28 shrink-0 border-r border-slate-800 bg-[#0F1521] px-2 flex items-center justify-between text-xs text-slate-300 sticky left-0 z-40">
+                <div className="flex items-center gap-1.5">
+                  <Droplets className="w-3.5 h-3.5 text-purple-400" />
+                  <span>Blur</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowBlurModal(true)}
+                  title="Add another blur overlay"
+                  className="p-1 rounded bg-slate-800 hover:bg-purple-600/40 border border-slate-700 text-purple-300 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <div className="flex-1 relative py-1.5">
+                {(project.blurOverlays || []).map((b) => {
+                  const isSel = selection?.kind === 'blur' && selection.id === b.id;
+                  return (
+                    <div
+                      key={b.id}
+                      style={{ left: b.startTime * zoom, width: Math.max(24, b.duration * zoom) }}
+                      onMouseDown={(e) =>
+                        startDrag(e, 'move', 'blur', b.id, b.startTime, b.duration, 0)
+                      }
+                      className={`absolute top-1.5 bottom-1.5 rounded px-2 flex items-center gap-1 text-[11px] font-medium truncate cursor-move border ${isSel
+                        ? 'bg-purple-600/45 border-purple-400 text-white'
+                        : 'bg-purple-900/40 border-purple-700/60 text-purple-200'
+                        }`}
+                    >
+                      <div
+                        onMouseDown={(e) =>
+                          startDrag(e, 'trim-left', 'blur', b.id, b.startTime, b.duration, 0)
+                        }
+                        className="w-1.5 h-full absolute left-0 top-0 cursor-ew-resize hover:bg-white/40"
+                      />
+                      <Droplets className="w-3 h-3 shrink-0" />
+                      <span className="truncate capitalize">{b.shape} Blur</span>
+                      <div
+                        onMouseDown={(e) =>
+                          startDrag(e, 'trim-right', 'blur', b.id, b.startTime, b.duration, 0)
+                        }
+                        className="w-1.5 h-full absolute right-0 top-0 cursor-ew-resize hover:bg-white/40"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Main Video Track */}
           <div className="h-20 flex border-b border-slate-800/80 bg-[#0B0F17]">
