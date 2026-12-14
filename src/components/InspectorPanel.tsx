@@ -546,7 +546,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
       { id: 'heart', label: 'Heart' },
     ];
     return (
-      <aside className="w-80 border-l border-slate-800 bg-[#0F1521] p-3 space-y-2.5 text-xs shrink-0 overflow-hidden">
+      <aside className="w-80 border-l border-slate-800 bg-[#0F1521] p-3 space-y-2.5 text-xs shrink-0 overflow-y-auto">
         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-200 border-b border-slate-800 pb-2">
           Blur Overlay
         </h3>

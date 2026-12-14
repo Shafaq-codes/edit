@@ -547,7 +547,9 @@ export const Timeline: React.FC = () => {
       {/* Scrollable Tracks Area */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-auto relative"
+        className={`flex-1 relative overflow-x-auto ${
+          (project.overlayClips || []).length > 0 ? 'overflow-y-auto' : 'overflow-y-hidden'
+        }`}
         onDragOver={(e) => {
           if (e.dataTransfer.types.includes('application/x-clipcraft-asset')) {
             e.preventDefault();
