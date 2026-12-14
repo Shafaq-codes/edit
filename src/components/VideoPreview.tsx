@@ -314,7 +314,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                     height: `${b.height}%`,
                     transform: `translate(-50%, -50%) rotate(${b.rotation}deg)`,
                   }}
-                  className="absolute border-2 border-dashed border-purple-400 pointer-events-none"
+                  className="absolute border-2 border-dashed border-black pointer-events-none"
                 />
               );
             })()}

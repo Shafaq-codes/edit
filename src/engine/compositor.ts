@@ -606,18 +606,12 @@ function traceBlurShapePath(
   h: number
 ) {
   ctx.beginPath();
-  if (shape === 'square') {
-    const s = Math.min(w, h);
-    ctx.rect(-s / 2, -s / 2, s, s);
-  } else if (shape === 'rectangle') {
+  if (shape === 'square' || shape === 'rectangle') {
     ctx.rect(-w / 2, -h / 2, w, h);
   } else if (shape === 'rounded') {
     const r = Math.min(w, h) * 0.22;
     ctx.roundRect(-w / 2, -h / 2, w, h, r);
-  } else if (shape === 'circle') {
-    const r = Math.min(w, h) / 2;
-    ctx.arc(0, 0, r, 0, Math.PI * 2);
-  } else if (shape === 'oval') {
+  } else if (shape === 'circle' || shape === 'oval') {
     ctx.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2);
   } else if (shape === 'diamond') {
     ctx.moveTo(0, -h / 2);

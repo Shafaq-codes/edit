@@ -1094,17 +1094,16 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({ cacheRef }) => {
                           setSlowMoProgress(null);
                         }
                       }}
-                      className={`w-full py-1.5 px-3 rounded-lg border text-[11px] font-semibold cursor-pointer disabled:opacity-60 ${
-                        isReady
-                          ? 'bg-emerald-600/25 border-emerald-500/60 text-emerald-300'
-                          : 'bg-amber-600/20 hover:bg-amber-600/35 border-amber-500/50 text-amber-300'
-                      }`}
+                      className={`w-full py-1.5 px-3 rounded-lg border text-[11px] font-semibold cursor-pointer disabled:opacity-60 ${isReady
+                        ? 'bg-emerald-600/25 border-emerald-500/60 text-emerald-300'
+                        : 'bg-amber-600/20 hover:bg-amber-600/35 border-amber-500/50 text-amber-300'
+                        }`}
                     >
                       {slowMoProgress !== null
                         ? `Generating Smooth Slow-Mo (${slowMoProgress}%)...`
                         : isReady
-                        ? 'Smooth Slow-Mo Active ✓ (Click to Turn Off)'
-                        : 'Make Slow-Mo Smooth (Frame Blend)'}
+                          ? 'Smooth Slow-Mo Active ✓ (Click to Turn Off)'
+                          : 'Make Slow-Mo Smooth (Frame Blend)'}
                     </button>
                   );
                 })()}
