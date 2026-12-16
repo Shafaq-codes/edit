@@ -15,15 +15,16 @@ import {
 import { deleteProject, listProjects, saveProject } from '../storage/indexedDb';
 import type { ProjectData } from '../types/editor';
 import { useEditorStore } from '../store/useEditorStore';
+import { usePhotoStore } from '../store/usePhotoStore';
 
 interface HomeDashboardProps {
   onOpenVideoEditor: () => void;
-  onOpenPhotoComingSoon: () => void;
+  onOpenPhotoEditor: () => void;
 }
 
 export const HomeDashboard: React.FC<HomeDashboardProps> = ({
   onOpenVideoEditor,
-  onOpenPhotoComingSoon,
+  onOpenPhotoEditor,
 }) => {
   const [projects, setProjects] = useState<ProjectData[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,6 +34,8 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
 
   const createProject = useEditorStore((s) => s.createProject);
   const openProjectById = useEditorStore((s) => s.openProjectById);
+  const createPhotoProject = usePhotoStore((s) => s.createPhotoProject);
+  const openPhotoProjectById = usePhotoStore((s) => s.openPhotoProjectById);
 
   const refresh = async () => {
     setLoading(true);
@@ -59,9 +62,21 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
     onOpenVideoEditor();
   };
 
+  const handleCreatePhotoProject = async () => {
+    const existingNames = new Set(projects.map((p) => p.name.toLowerCase()));
+    let num = projects.length + 1;
+    while (existingNames.has(`photo project ${num}`)) {
+      num += 1;
+    }
+    const title = `Photo Project ${num}`;
+    await createPhotoProject(title);
+    onOpenPhotoEditor();
+  };
+
   const handleOpenProject = async (proj: ProjectData) => {
     if (proj.type === 'photo') {
-      onOpenPhotoComingSoon();
+      const ok = await openPhotoProjectById(proj.id);
+      if (ok) onOpenPhotoEditor();
       return;
     }
     const ok = await openProjectById(proj.id);
@@ -140,7 +155,7 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             {/* Photo Editor Card */}
             <button
               type="button"
-              onClick={onOpenPhotoComingSoon}
+              onClick={handleCreatePhotoProject}
               className="text-left bg-[#111827] hover:bg-[#161F33] border border-slate-800 hover:border-cyan-500/60 rounded-xl p-6 flex items-start gap-4 cursor-pointer"
             >
               <div className="w-12 h-12 rounded-lg bg-cyan-600/20 border border-cyan-500/30 flex items-center justify-center shrink-0">
@@ -149,13 +164,13 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
               <div className="flex-1">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold text-white">Photo Editor</h3>
-                  <span className="text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 px-2.5 py-1 rounded-md">
-                    Coming Next
+                  <span className="text-xs font-medium bg-cyan-600/20 text-cyan-300 border border-cyan-500/30 px-2.5 py-1 rounded-md flex items-center gap-1">
+                    <Plus className="w-3.5 h-3.5" /> New Project
                   </span>
                 </div>
                 <p className="text-sm text-slate-400 mt-1.5">
-                  Photo editing workspace will be added next once you share your photo editing
-                  feature list.
+                  Crop, rotate &amp; flip, color/light adjustments, filters, AI background removal,
+                  face brightness, shape blur, layers, rich text &amp; freehand drawing.
                 </p>
               </div>
             </button>

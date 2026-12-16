@@ -265,6 +265,8 @@ export interface BeatMarker {
   strength: number; // 0..1
 }
 
+import type { PhotoProjectState } from './photo';
+
 export interface ProjectData {
   id: string;
   name: string;
@@ -283,6 +285,7 @@ export interface ProjectData {
   imageOverlays: ImageOverlay[];
   blurOverlays?: BlurOverlay[];
   beatMarkers: BeatMarker[];
+  photoState?: PhotoProjectState;
 }
 
 export type SelectionTarget =
