@@ -95,9 +95,9 @@ export const HomeDashboard: React.FC<HomeDashboardProps> = ({
             <Film className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-white">ClipCraft Studio</h1>
+            <h1 className="text-lg font-bold tracking-tight text-white">Video &amp; Photo Editor</h1>
             <p className="text-xs text-slate-400">
-              Local Browser Video &amp; Photo Editor (100% Free &amp; Private)
+              Local Browser Editor (100% Free &amp; Private)
             </p>
           </div>
         </div>

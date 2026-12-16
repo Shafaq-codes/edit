@@ -1,4 +1,4 @@
-# ClipCraft Studio
+# Video & Photo Editor
 
 A 100% free, privacy-first, browser-based video editor built with React, TypeScript, Tailwind CSS, WebCodecs, Web Audio API, and MediaPipe. All projects and media are stored locally on your device using IndexedDB—no backend or paid APIs required.
 
